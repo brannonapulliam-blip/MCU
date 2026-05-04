@@ -53,17 +53,15 @@ h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.6rem,5vw,2.6rem);letter
 .up-next-icon{font-size:2.8rem;line-height:1;}
 .up-next-num{font-family:'Barlow Condensed',sans-serif;font-size:.78rem;color:var(--muted);letter-spacing:.08em;}
 .up-next-title{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:.04em;color:#fff;line-height:1.1;}
-.up-next-week{font-family:'Barlow Condensed',sans-serif;font-size:.8rem;color:var(--gold);margin-top:2px;}
 .up-next-runtime{font-family:'Barlow Condensed',sans-serif;font-size:.78rem;color:var(--muted);}
-
 .up-next-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
 .mark-watched-btn{font-family:'Barlow Condensed',sans-serif;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;padding:10px 24px;border-radius:6px;border:none;background:var(--red);color:#fff;cursor:pointer;transition:all .2s;font-weight:600;}
 .mark-watched-btn:hover{background:#c8001f;}
 
 .stars{display:flex;gap:4px;align-items:center;}
-.star{font-size:1.1rem;cursor:pointer;color:rgba(255,255,255,.15);transition:color .15s;line-height:1;}
+.star{font-size:1.1rem;cursor:pointer;color:rgba(255,255,255,.15);transition:color .15s;line-height:1;-webkit-tap-highlight-color:transparent;}
 .star.filled{color:var(--gold);}
-.star:hover,.star.hover{color:var(--gold);}
+.star.hover{color:var(--gold);}
 
 .all-done-msg{text-align:center;padding:32px;font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--gold);letter-spacing:.08em;}
 
@@ -127,7 +125,6 @@ h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.6rem,5vw,2.6rem);letter
 .stat-sub{font-family:'Barlow Condensed',sans-serif;font-size:.75rem;color:var(--muted);margin-top:3px;}
 
 .stats-section-title{font-family:'Bebas Neue',sans-serif;font-size:.85rem;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin:20px 0 10px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:6px;}
-
 .pace-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px;}
 .pace-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05);}
 .pace-row:last-child{border-bottom:none;}
@@ -287,29 +284,77 @@ var weeks_data=[
 var allItems=[];
 weeks_data.forEach(function(s){s.weeks.forEach(function(w){w.items.forEach(function(item){allItems.push({n:item.n,t:item.t,star:item.star||false,weekLabel:w.label,section:s.section});});});});
 
+// ── STORAGE ───────────────────────────────────────────────────────────────
 function getKey(n){return'mcu_'+n;}
 function getRatingKey(n){return'mcu_r_'+n;}
 function getWatchedDatesKey(){return'mcu_dates';}
 function loadState(n){try{return localStorage.getItem(getKey(n))==='1';}catch(e){return false;}}
 function saveState(n,v){try{localStorage.setItem(getKey(n),v?'1':'0');}catch(e){}}
 function loadRating(n){try{var r=parseInt(localStorage.getItem(getRatingKey(n)));return isNaN(r)?0:r;}catch(e){return 0;}}
-function saveRating(n,v){try{localStorage.setItem(getRatingKey(n),v);}catch(e){}}
+function saveRating(n,v){try{localStorage.setItem(getRatingKey(n),String(v));}catch(e){}}
 function loadWatchedDates(){try{var d=localStorage.getItem(getWatchedDatesKey());return d?JSON.parse(d):{};}catch(e){return{};}}
 function saveWatchedDate(n){try{var d=loadWatchedDates();if(!d[n]){d[n]=Date.now();localStorage.setItem(getWatchedDatesKey(),JSON.stringify(d));}}catch(e){}}
 function removeWatchedDate(n){try{var d=loadWatchedDates();delete d[n];localStorage.setItem(getWatchedDatesKey(),JSON.stringify(d));}catch(e){}}
 
+// ── GLOBAL RATING REGISTRY ────────────────────────────────────────────────
+// All star widgets for a given title number register here so they all
+// update together when any one of them is clicked.
+var starRegistry={};  // { n: [wrapEl, wrapEl, ...] }
+
+function registerStars(n, wrap){ if(!starRegistry[n])starRegistry[n]=[]; starRegistry[n].push(wrap); }
+
+function refreshAllStarWidgets(n){
+  var rating=loadRating(n);
+  var wraps=starRegistry[n]||[];
+  wraps.forEach(function(wrap){
+    wrap.querySelectorAll('.star').forEach(function(s,idx){ s.classList.toggle('filled', idx<rating); });
+  });
+}
+
+function makeStars(n, size){
+  var wrap=document.createElement('div');
+  wrap.className='stars';
+  registerStars(n, wrap);
+  var rating=loadRating(n);
+  for(var i=1;i<=5;i++){
+    (function(val){
+      var s=document.createElement('span');
+      s.className='star'+(val<=rating?' filled':'');
+      s.textContent='★';
+      if(size==='sm') s.style.fontSize='.75rem';
+      s.addEventListener('mouseenter',function(){
+        wrap.querySelectorAll('.star').forEach(function(st,idx){ st.classList.toggle('hover',idx<val); });
+      });
+      s.addEventListener('mouseleave',function(){
+        wrap.querySelectorAll('.star').forEach(function(st){ st.classList.remove('hover'); });
+      });
+      s.addEventListener('click',function(e){
+        e.preventDefault(); e.stopPropagation();
+        var current=loadRating(n);
+        var newRating=current===val?0:val;
+        saveRating(n,newRating);
+        // Update every widget registered for this title
+        refreshAllStarWidgets(n);
+        updateStats();
+      });
+      wrap.appendChild(s);
+    })(i);
+  }
+  return wrap;
+}
+
+// ── CONFETTI ──────────────────────────────────────────────────────────────
 var canvas=document.getElementById('confetti-canvas');
 var ctx=canvas.getContext('2d');
 var particles=[];
 var confettiRunning=false;
 
 function launchConfetti(){
-  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  canvas.width=window.innerWidth; canvas.height=window.innerHeight;
   var colors=['#E8002D','#F0A500','#fff','#4A9EFF','#B066FF'];
   for(var i=0;i<120;i++){particles.push({x:Math.random()*canvas.width,y:-10,w:Math.random()*8+4,h:Math.random()*4+3,color:colors[Math.floor(Math.random()*colors.length)],rot:Math.random()*360,vy:Math.random()*3+2,vx:(Math.random()-.5)*2,vrot:Math.random()*4-2,life:1});}
   if(!confettiRunning){confettiRunning=true;animateConfetti();}
 }
-
 function animateConfetti(){
   ctx.clearRect(0,0,canvas.width,canvas.height);
   particles=particles.filter(function(p){return p.y<canvas.height+20&&p.life>0;});
@@ -323,100 +368,101 @@ function animateConfetti(){
   else{confettiRunning=false;ctx.clearRect(0,0,canvas.width,canvas.height);}
 }
 
+// ── COUNTDOWN ─────────────────────────────────────────────────────────────
 var DOOMSDAY=new Date('2026-12-18T00:00:00');
 function updateCountdown(){
-  var now=new Date();var diff=DOOMSDAY-now;
-  if(diff<=0){document.getElementById('cd-d').textContent='0';document.getElementById('cd-h').textContent='0';document.getElementById('cd-m').textContent='0';document.getElementById('cd-s').textContent='0';return;}
+  var now=new Date(); var diff=DOOMSDAY-now;
+  if(diff<=0){['cd-d','cd-h','cd-m','cd-s'].forEach(function(id){document.getElementById(id).textContent='0';});return;}
   document.getElementById('cd-d').textContent=Math.floor(diff/86400000);
   document.getElementById('cd-h').textContent=Math.floor((diff%86400000)/3600000);
   document.getElementById('cd-m').textContent=Math.floor((diff%3600000)/60000);
   document.getElementById('cd-s').textContent=Math.floor((diff%60000)/1000);
 }
-setInterval(updateCountdown,1000);updateCountdown();
+setInterval(updateCountdown,1000); updateCountdown();
 
-function makeStars(n,size){
-  var wrap=document.createElement('div');wrap.className='stars';
-  var rating=loadRating(n);
-  for(var i=1;i<=5;i++){
-    (function(val){
-      var s=document.createElement('span');s.className='star'+(val<=rating?' filled':'');s.textContent='★';
-      if(size==='sm'){s.style.fontSize='.75rem';}
-      s.addEventListener('mouseenter',function(){wrap.querySelectorAll('.star').forEach(function(st,idx){st.classList.toggle('hover',idx<val);});});
-      s.addEventListener('mouseleave',function(){wrap.querySelectorAll('.star').forEach(function(st){st.classList.remove('hover');});});
-      s.addEventListener('click',function(e){
-        e.preventDefault();e.stopPropagation();
-        var newRating=loadRating(n)===val?0:val;
-        saveRating(n,newRating);
-        wrap.querySelectorAll('.star').forEach(function(st,idx){st.classList.toggle('filled',idx<newRating);});
-        updateStats();
-      });
-      wrap.appendChild(s);
-    })(i);
-  }
-  return wrap;
-}
-
+// ── PROGRESS ──────────────────────────────────────────────────────────────
 var prevCompleteStates={};
 
 function updateProgress(){
-  var total=allItems.length,done=0,hrsDone=0,hrsLeft=0;
+  var total=allItems.length,done=0,hrsLeft=0;
   allItems.forEach(function(item){
-    if(loadState(item.n)){done++;hrsDone+=runtimes[item.n]||90;}
+    if(loadState(item.n)){done++;}
     else{hrsLeft+=runtimes[item.n]||90;}
   });
   var pct=total?Math.round(done/total*100):0;
   ['','2'].forEach(function(sfx){
-    var pel=document.getElementById('pct'+sfx);var cel=document.getElementById('count-label'+sfx);
-    var bar=document.getElementById('bar'+sfx);var glow=document.getElementById('bar-glow'+sfx);
-    if(pel)pel.textContent=pct+'%';if(cel)cel.textContent=done+' of '+total+' watched';
-    if(bar)bar.style.width=pct+'%';if(glow)glow.style.width=pct+'%';
+    var pel=document.getElementById('pct'+sfx);
+    var cel=document.getElementById('count-label'+sfx);
+    var bar=document.getElementById('bar'+sfx);
+    var glow=document.getElementById('bar-glow'+sfx);
+    if(pel)pel.textContent=pct+'%';
+    if(cel)cel.textContent=done+' of '+total+' watched';
+    if(bar)bar.style.width=pct+'%';
+    if(glow)glow.style.width=pct+'%';
   });
   document.getElementById('congrats').className='congrats'+(pct===100?' show':'');
-  var trEl=document.getElementById('time-remaining');if(trEl){trEl.textContent=Math.round(hrsLeft/60)+' hrs';}
+  var trEl=document.getElementById('time-remaining');
+  if(trEl) trEl.textContent=Math.round(hrsLeft/60)+' hrs';
   document.querySelectorAll('.week-card').forEach(function(card){
-    var cbs=card.querySelectorAll('.movie-cb');var dcbs=card.querySelectorAll('.movie-cb:checked');
+    var cbs=card.querySelectorAll('.movie-cb');
+    var dcbs=card.querySelectorAll('.movie-cb:checked');
     var lbl=card.querySelector('.week-prog');
     if(lbl){lbl.textContent=dcbs.length+'/'+cbs.length;lbl.className='week-prog'+(dcbs.length===cbs.length&&cbs.length>0?' done':'');}
     var wasComplete=prevCompleteStates[card.dataset.wid]||false;
     var isComplete=dcbs.length===cbs.length&&cbs.length>0;
-    if(isComplete&&!wasComplete){launchConfetti();}
+    if(isComplete&&!wasComplete) launchConfetti();
     prevCompleteStates[card.dataset.wid]=isComplete;
     card.classList.toggle('complete',isComplete);
   });
-  updateUpNext();updateStats();
+  updateUpNext();
+  updateStats();
 }
 
+// ── UP NEXT ───────────────────────────────────────────────────────────────
 function updateUpNext(){
   var container=document.getElementById('up-next-container');
   var next=null;
   for(var i=0;i<allItems.length;i++){if(!loadState(allItems[i].n)){next=allItems[i];break;}}
   container.innerHTML='';
   if(!next){container.innerHTML='<div class="all-done-msg">🎉 All Watched! Ready for Doomsday!</div>';return;}
-  var card=document.createElement('div');card.className='up-next-card';
-  var lbl=document.createElement('div');lbl.className='up-next-label';lbl.textContent='Up next to watch';card.appendChild(lbl);
-  var main=document.createElement('div');main.className='up-next-main';
-  var iconEl=document.createElement('div');iconEl.className='up-next-icon';iconEl.textContent=icons[next.n]||'🎬';main.appendChild(iconEl);
-  var info=document.createElement('div');info.className='up-next-info';
-  var numEl=document.createElement('div');numEl.className='up-next-num';numEl.textContent='#'+next.n+' • '+next.weekLabel;
-  var titleEl=document.createElement('div');titleEl.className='up-next-title';titleEl.textContent=next.t;
+
+  var card=document.createElement('div'); card.className='up-next-card';
+  var lbl=document.createElement('div'); lbl.className='up-next-label'; lbl.textContent='Up next to watch'; card.appendChild(lbl);
+
+  var main=document.createElement('div'); main.className='up-next-main';
+  var iconEl=document.createElement('div'); iconEl.className='up-next-icon'; iconEl.textContent=icons[next.n]||'🎬';
+  var info=document.createElement('div'); info.className='up-next-info';
+  var numEl=document.createElement('div'); numEl.className='up-next-num'; numEl.textContent='#'+next.n+' • '+next.weekLabel;
+  var titleEl=document.createElement('div'); titleEl.className='up-next-title'; titleEl.textContent=next.t;
   var rt=runtimes[next.n]||90;
-  var rtEl=document.createElement('div');rtEl.className='up-next-runtime';rtEl.textContent=(rt>=60?Math.floor(rt/60)+'h '+(rt%60?rt%60+'m':''):rt+'m')+' runtime';
-  info.appendChild(numEl);info.appendChild(titleEl);info.appendChild(rtEl);main.appendChild(info);card.appendChild(main);
-  var actions=document.createElement('div');actions.className='up-next-actions';
-  var btn=document.createElement('button');btn.className='mark-watched-btn';btn.textContent='✓ Mark as Watched';
+  var rtEl=document.createElement('div'); rtEl.className='up-next-runtime'; rtEl.textContent=(rt>=60?Math.floor(rt/60)+'h '+(rt%60?rt%60+'m':''):rt+'m')+' runtime';
+  info.appendChild(numEl); info.appendChild(titleEl); info.appendChild(rtEl);
+  main.appendChild(iconEl); main.appendChild(info); card.appendChild(main);
+
+  var actions=document.createElement('div'); actions.className='up-next-actions';
+  var btn=document.createElement('button'); btn.className='mark-watched-btn'; btn.textContent='✓ Mark as Watched';
   btn.addEventListener('click',function(){
-    saveState(next.n,true);saveWatchedDate(next.n);
+    saveState(next.n,true); saveWatchedDate(next.n);
     var cb=document.querySelector('.movie-cb[data-n="'+next.n+'"]');
-    if(cb&&!cb.checked){cb.checked=true;cb.closest('.movie-item').className='movie-item checked';}
+    if(cb&&!cb.checked){cb.checked=true; cb.closest('.movie-item').className='movie-item checked';}
     updateProgress();
   });
   actions.appendChild(btn);
-  var ratingWrap=document.createElement('div');ratingWrap.style.cssText='display:flex;align-items:center;gap:6px;';
-  var rLbl=document.createElement('span');rLbl.style.cssText='font-family:\'Barlow Condensed\',sans-serif;font-size:.72rem;color:var(--muted);letter-spacing:.06em;';rLbl.textContent='Rate:';
-  ratingWrap.appendChild(rLbl);ratingWrap.appendChild(makeStars(next.n,'md'));actions.appendChild(ratingWrap);
-  card.appendChild(actions);container.appendChild(card);
+
+  var ratingWrap=document.createElement('div');
+  ratingWrap.style.cssText='display:flex;align-items:center;gap:6px;';
+  var rLbl=document.createElement('span');
+  rLbl.style.cssText="font-family:'Barlow Condensed',sans-serif;font-size:.72rem;color:var(--muted);letter-spacing:.06em;";
+  rLbl.textContent='Rate:';
+  ratingWrap.appendChild(rLbl);
+  // Use makeStars so it registers in starRegistry and syncs with checklist
+  ratingWrap.appendChild(makeStars(next.n,'md'));
+  actions.appendChild(ratingWrap);
+  card.appendChild(actions);
+  container.appendChild(card);
 }
 
+// ── STATS ─────────────────────────────────────────────────────────────────
 function updateStats(){
   var done=0,hrsD=0,hrsL=0,weeksD=0,ratingsSum=0,ratingsCount=0,ratedItems=[];
   allItems.forEach(function(item){
@@ -424,30 +470,31 @@ function updateStats(){
     var r=loadRating(item.n);if(r>0){ratingsSum+=r;ratingsCount++;ratedItems.push({n:item.n,t:item.t,r:r});}
   });
   document.querySelectorAll('.week-card').forEach(function(card){
-    var cbs=card.querySelectorAll('.movie-cb');var dcbs=card.querySelectorAll('.movie-cb:checked');
-    if(dcbs.length===cbs.length&&cbs.length>0)weeksD++;
+    var cbs=card.querySelectorAll('.movie-cb'); var dcbs=card.querySelectorAll('.movie-cb:checked');
+    if(dcbs.length===cbs.length&&cbs.length>0) weeksD++;
   });
-  var swEl=document.getElementById('s-watched');if(swEl)swEl.textContent=done;
-  var shEl=document.getElementById('s-hrs-done');if(shEl)shEl.textContent=Math.round(hrsD/60)+'h';
-  var slEl=document.getElementById('s-hrs-left');if(slEl)slEl.textContent=Math.round(hrsL/60)+' hrs remaining';
-  var saEl=document.getElementById('s-avg-rating');if(saEl)saEl.textContent=ratingsCount>0?(ratingsSum/ratingsCount).toFixed(1)+' ★':'—';
-  var scEl=document.getElementById('s-rated-count');if(scEl)scEl.textContent=ratingsCount+' titles rated';
-  var swkEl=document.getElementById('s-weeks-done');if(swkEl)swkEl.textContent=weeksD;
-  var now=new Date();var daysLeft=Math.max(1,Math.ceil((DOOMSDAY-now)/86400000));
-  var remaining=allItems.length-done;var perDay=(remaining/daysLeft).toFixed(2);
-  var dates=loadWatchedDates();var cutoff=Date.now()-7*86400000;
+  var sw=document.getElementById('s-watched'); if(sw) sw.textContent=done;
+  var sh=document.getElementById('s-hrs-done'); if(sh) sh.textContent=Math.round(hrsD/60)+'h';
+  var sl=document.getElementById('s-hrs-left'); if(sl) sl.textContent=Math.round(hrsL/60)+' hrs remaining';
+  var sa=document.getElementById('s-avg-rating'); if(sa) sa.textContent=ratingsCount>0?(ratingsSum/ratingsCount).toFixed(1)+' ★':'—';
+  var sc=document.getElementById('s-rated-count'); if(sc) sc.textContent=ratingsCount+' titles rated';
+  var sk=document.getElementById('s-weeks-done'); if(sk) sk.textContent=weeksD;
+
+  var now=new Date(); var daysLeft=Math.max(1,Math.ceil((DOOMSDAY-now)/86400000));
+  var remaining=allItems.length-done; var perDay=(remaining/daysLeft).toFixed(2);
+  var dates=loadWatchedDates(); var cutoff=Date.now()-7*86400000;
   var recentCount=Object.values(dates).filter(function(d){return d>cutoff;}).length;
   var yourPace=(recentCount/7).toFixed(2);
-  var pdEl=document.getElementById('p-days');if(pdEl)pdEl.textContent=daysLeft+' days';
-  var prEl=document.getElementById('p-remaining');if(prEl)prEl.textContent=remaining+' titles';
-  var ppEl=document.getElementById('p-per-day');if(ppEl)ppEl.textContent=perDay+' / day';
-  var pyEl=document.getElementById('p-your-pace');if(pyEl)pyEl.textContent=yourPace+' / day';
+  var pd=document.getElementById('p-days'); if(pd) pd.textContent=daysLeft+' days';
+  var pr=document.getElementById('p-remaining'); if(pr) pr.textContent=remaining+' titles';
+  var pp=document.getElementById('p-per-day'); if(pp) pp.textContent=perDay+' / day';
+  var py=document.getElementById('p-your-pace'); if(py) py.textContent=yourPace+' / day';
   var onTrack=parseFloat(yourPace)>=parseFloat(perDay);
-  var otEl=document.getElementById('p-on-track');
-  if(otEl){
-    if(remaining===0){otEl.textContent='✓ All done!';otEl.className='pace-val good';}
-    else if(parseFloat(yourPace)===0){otEl.textContent='No data yet';otEl.className='pace-val warn';}
-    else{otEl.textContent=onTrack?'✓ On track':'✗ Behind pace';otEl.className='pace-val '+(onTrack?'good':'bad');}
+  var ot=document.getElementById('p-on-track');
+  if(ot){
+    if(remaining===0){ot.textContent='✓ All done!';ot.className='pace-val good';}
+    else if(parseFloat(yourPace)===0){ot.textContent='No data yet';ot.className='pace-val warn';}
+    else{ot.textContent=onTrack?'✓ On track':'✗ Behind pace';ot.className='pace-val '+(onTrack?'good':'bad');}
   }
   var trEl=document.getElementById('top-rated-list');
   if(trEl){
@@ -455,69 +502,75 @@ function updateStats(){
     if(ratedItems.length===0){trEl.innerHTML='<div style="font-family:\'Barlow Condensed\',sans-serif;font-size:.85rem;color:var(--muted);padding:8px 0;">Rate titles in the checklist to see them here.</div>';return;}
     ratedItems.sort(function(a,b){return b.r-a.r;});
     ratedItems.slice(0,8).forEach(function(item){
-      var row=document.createElement('div');row.className='rated-row';
-      var ic=document.createElement('span');ic.className='rated-icon';ic.textContent=icons[item.n]||'🎬';
-      var nm=document.createElement('span');nm.className='rated-name';nm.textContent=item.t;
-      var st=document.createElement('div');st.className='rated-stars';
+      var row=document.createElement('div'); row.className='rated-row';
+      var ic=document.createElement('span'); ic.className='rated-icon'; ic.textContent=icons[item.n]||'🎬';
+      var nm=document.createElement('span'); nm.className='rated-name'; nm.textContent=item.t;
+      var st=document.createElement('div'); st.className='rated-stars';
       for(var i=1;i<=5;i++){var s=document.createElement('span');s.className='star'+(i<=item.r?' filled':'');s.textContent='★';st.appendChild(s);}
-      row.appendChild(ic);row.appendChild(nm);row.appendChild(st);trEl.appendChild(row);
+      row.appendChild(ic); row.appendChild(nm); row.appendChild(st); trEl.appendChild(row);
     });
   }
 }
 
+// ── BUILD CHECKLIST ───────────────────────────────────────────────────────
 var cl=document.getElementById('checklist');
 weeks_data.forEach(function(section){
-  var sg=document.createElement('div');sg.className='section-group';
-  var sh=document.createElement('div');sh.className='section-header';sh.textContent=section.section;sh.style.color=section.color;sg.appendChild(sh);
+  var sg=document.createElement('div'); sg.className='section-group';
+  var sh=document.createElement('div'); sh.className='section-header'; sh.textContent=section.section; sh.style.color=section.color; sg.appendChild(sh);
   section.weeks.forEach(function(week){
-    var card=document.createElement('div');card.className='week-card';card.dataset.wid=week.id;
-    var btn=document.createElement('button');btn.className='week-toggle';
-    var numSpan=document.createElement('span');numSpan.className='week-num';numSpan.textContent=week.label;
-    var titleSpan=document.createElement('span');titleSpan.className='week-title';titleSpan.textContent=week.items.length+' title'+(week.items.length>1?'s':'');
-    var progSpan=document.createElement('span');progSpan.className='week-prog';progSpan.textContent='0/'+week.items.length;
-    var compBadge=document.createElement('span');compBadge.className='complete-badge';compBadge.textContent='✓ Done';
-    var chevron=document.createElementNS('http://www.w3.org/2000/svg','svg');chevron.setAttribute('class','chevron');chevron.setAttribute('viewBox','0 0 24 24');
-    var poly=document.createElementNS('http://www.w3.org/2000/svg','polyline');poly.setAttribute('points','6 9 12 15 18 9');chevron.appendChild(poly);
-    btn.appendChild(numSpan);btn.appendChild(titleSpan);btn.appendChild(progSpan);btn.appendChild(compBadge);btn.appendChild(chevron);
+    var card=document.createElement('div'); card.className='week-card'; card.dataset.wid=week.id;
+    var btn=document.createElement('button'); btn.className='week-toggle';
+    var numSpan=document.createElement('span'); numSpan.className='week-num'; numSpan.textContent=week.label;
+    var titleSpan=document.createElement('span'); titleSpan.className='week-title'; titleSpan.textContent=week.items.length+' title'+(week.items.length>1?'s':'');
+    var progSpan=document.createElement('span'); progSpan.className='week-prog'; progSpan.textContent='0/'+week.items.length;
+    var compBadge=document.createElement('span'); compBadge.className='complete-badge'; compBadge.textContent='✓ Done';
+    var chevron=document.createElementNS('http://www.w3.org/2000/svg','svg'); chevron.setAttribute('class','chevron'); chevron.setAttribute('viewBox','0 0 24 24');
+    var poly=document.createElementNS('http://www.w3.org/2000/svg','polyline'); poly.setAttribute('points','6 9 12 15 18 9'); chevron.appendChild(poly);
+    btn.appendChild(numSpan); btn.appendChild(titleSpan); btn.appendChild(progSpan); btn.appendChild(compBadge); btn.appendChild(chevron);
     btn.addEventListener('click',function(){card.classList.toggle('open');});
-    var content=document.createElement('div');content.className='week-content';
+    var content=document.createElement('div'); content.className='week-content';
     week.items.forEach(function(item){
-      var row=document.createElement('label');row.className='movie-item'+(loadState(item.n)?' checked':'');
-      var cb=document.createElement('input');cb.type='checkbox';cb.className='movie-cb';cb.dataset.n=item.n;cb.checked=loadState(item.n);
+      var row=document.createElement('label'); row.className='movie-item'+(loadState(item.n)?' checked':'');
+      var cb=document.createElement('input'); cb.type='checkbox'; cb.className='movie-cb'; cb.dataset.n=item.n; cb.checked=loadState(item.n);
       cb.addEventListener('change',function(){
         saveState(item.n,cb.checked);
-        if(cb.checked)saveWatchedDate(item.n);else removeWatchedDate(item.n);
-        row.className='movie-item'+(cb.checked?' checked':'');updateProgress();
+        if(cb.checked) saveWatchedDate(item.n); else removeWatchedDate(item.n);
+        row.className='movie-item'+(cb.checked?' checked':'');
+        updateProgress();
       });
-      var iconEl=document.createElement('span');iconEl.className='movie-icon';iconEl.textContent=icons[item.n]||'🎬';
-      var numEl=document.createElement('span');numEl.className='movie-num';numEl.textContent=item.n;
-      var nameEl=document.createElement('span');nameEl.className='movie-name';nameEl.textContent=item.t;
-      var starsWrap=makeStars(item.n,'sm');starsWrap.className='movie-stars';
-      row.appendChild(cb);row.appendChild(iconEl);row.appendChild(numEl);row.appendChild(nameEl);row.appendChild(starsWrap);
+      var iconEl=document.createElement('span'); iconEl.className='movie-icon'; iconEl.textContent=icons[item.n]||'🎬';
+      var numEl=document.createElement('span'); numEl.className='movie-num'; numEl.textContent=item.n;
+      var nameEl=document.createElement('span'); nameEl.className='movie-name'; nameEl.textContent=item.t;
+      var starsWrap=makeStars(item.n,'sm'); starsWrap.className='movie-stars';
+      row.appendChild(cb); row.appendChild(iconEl); row.appendChild(numEl); row.appendChild(nameEl); row.appendChild(starsWrap);
       if(item.star){var badge=document.createElement('span');badge.className='badge';badge.textContent='New';row.appendChild(badge);}
       content.appendChild(row);
     });
-    card.appendChild(btn);card.appendChild(content);sg.appendChild(card);
+    card.appendChild(btn); card.appendChild(content); sg.appendChild(card);
   });
   cl.appendChild(sg);
 });
 
 document.querySelectorAll('.week-card').forEach(function(card){
-  var cbs=card.querySelectorAll('.movie-cb');var dcbs=card.querySelectorAll('.movie-cb:checked');
+  var cbs=card.querySelectorAll('.movie-cb'); var dcbs=card.querySelectorAll('.movie-cb:checked');
   prevCompleteStates[card.dataset.wid]=dcbs.length===cbs.length&&cbs.length>0;
 });
 
 updateProgress();
 
+// ── TABS ──────────────────────────────────────────────────────────────────
 function switchTab(name){
   document.querySelectorAll('.tab-btn').forEach(function(b,i){
-    var names=['upnext','checklist','stats'];b.classList.toggle('active',names[i]===name);
+    var names=['upnext','checklist','stats']; b.classList.toggle('active',names[i]===name);
   });
   document.querySelectorAll('.tab-pane').forEach(function(p){p.classList.remove('active');});
   document.getElementById('tab-'+name).classList.add('active');
-  if(name==='stats')updateStats();
+  if(name==='stats') updateStats();
+  // Rebuild up next so its star widget re-registers fresh when switching back
+  if(name==='upnext') updateUpNext();
 }
 
+// ── CONTROLS ──────────────────────────────────────────────────────────────
 document.getElementById('btn-check-all').addEventListener('click',function(){
   document.querySelectorAll('.movie-cb').forEach(function(cb){if(!cb.checked){cb.checked=true;cb.dispatchEvent(new Event('change'));}});
 });
