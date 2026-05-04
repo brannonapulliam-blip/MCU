@@ -6,698 +6,529 @@
 <title>MCU Watch Schedule — Road to Doomsday</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --red: #E8002D;
-    --gold: #F0A500;
-    --dark: #0A0A0F;
-    --card: #111118;
-    --border: #1E1E2A;
-    --text: #E8E8F0;
-    --muted: #888899;
-  }
+:root {
+  --red:#E8002D; --gold:#F0A500; --dark:#0A0A0F;
+  --card:#111118; --border:#1E1E2A; --text:#E8E8F0; --muted:#888899;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--dark);color:var(--text);font-family:'Barlow',sans-serif;min-height:100vh;
+  background-image:radial-gradient(ellipse 80% 40% at 50% -10%,rgba(232,0,45,.12) 0%,transparent 70%),
+  repeating-linear-gradient(0deg,transparent,transparent 60px,rgba(255,255,255,.012) 60px,rgba(255,255,255,.012) 61px),
+  repeating-linear-gradient(90deg,transparent,transparent 60px,rgba(255,255,255,.012) 60px,rgba(255,255,255,.012) 61px);}
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+.container{max-width:860px;margin:0 auto;padding:24px 16px 80px;}
 
-  body {
-    background: var(--dark);
-    color: var(--text);
-    font-family: 'Barlow', sans-serif;
-    min-height: 100vh;
-    background-image:
-      radial-gradient(ellipse 80% 40% at 50% -10%, rgba(232,0,45,0.12) 0%, transparent 70%),
-      repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(255,255,255,0.012) 60px, rgba(255,255,255,0.012) 61px),
-      repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(255,255,255,0.012) 60px, rgba(255,255,255,0.012) 61px);
-  }
+header{text-align:center;margin-bottom:24px;}
+.marvel-logo{display:inline-block;background:var(--red);color:#fff;font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:.05em;padding:4px 16px 2px;margin-bottom:8px;clip-path:polygon(4px 0%,100% 0%,calc(100% - 4px) 100%,0% 100%);}
+h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.6rem,5vw,2.6rem);letter-spacing:.06em;line-height:1;color:#fff;margin-bottom:4px;}
+.subtitle{font-family:'Barlow Condensed',sans-serif;font-size:.9rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);}
 
-  .container { max-width: 860px; margin: 0 auto; padding: 32px 16px 64px; }
+.tabs{display:flex;gap:4px;margin-bottom:24px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:4px;}
+.tab-btn{flex:1;font-family:'Barlow Condensed',sans-serif;font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;padding:9px 8px;border-radius:7px;border:none;background:none;color:var(--muted);cursor:pointer;transition:all .2s;}
+.tab-btn.active{background:var(--red);color:#fff;}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
 
-  header { text-align: center; margin-bottom: 36px; }
+.progress-wrapper{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:20px;position:relative;overflow:hidden;}
+.progress-wrapper::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--red),var(--gold));}
+.progress-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px;}
+.progress-label{font-family:'Barlow Condensed',sans-serif;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);}
+.progress-pct{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;color:var(--gold);line-height:1;transition:all .4s ease;}
+.progress-count{font-family:'Barlow Condensed',sans-serif;font-size:.82rem;color:var(--muted);margin-bottom:10px;}
+.bar-track{height:10px;background:rgba(255,255,255,.06);border-radius:5px;overflow:visible;position:relative;}
+.bar-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--red) 0%,#ff6a00 40%,var(--gold) 100%);transition:width .6s cubic-bezier(.4,0,.2,1);width:0%;position:relative;overflow:hidden;}
+.bar-fill::after{content:'';position:absolute;top:0;left:-60%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);animation:shimmer 2s infinite;}
+@keyframes shimmer{0%{left:-60%;}100%{left:120%;}}
+.bar-glow{position:absolute;bottom:-4px;left:0;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--red),var(--gold));filter:blur(6px);opacity:.5;transition:width .6s cubic-bezier(.4,0,.2,1);width:0%;pointer-events:none;}
 
-  .marvel-logo {
-    display: inline-block;
-    background: var(--red);
-    color: white;
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 2rem;
-    letter-spacing: 0.05em;
-    padding: 4px 16px 2px;
-    margin-bottom: 10px;
-    clip-path: polygon(4px 0%, 100% 0%, calc(100% - 4px) 100%, 0% 100%);
-  }
+.countdown-bar{display:flex;gap:8px;margin-bottom:20px;}
+.cd-block{flex:1;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 6px;text-align:center;}
+.cd-num{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--red);line-height:1;}
+.cd-lbl{font-family:'Barlow Condensed',sans-serif;font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);}
 
-  h1 {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: clamp(1.8rem, 6vw, 3rem);
-    letter-spacing: 0.06em;
-    line-height: 1;
-    color: white;
-    margin-bottom: 6px;
-  }
+.up-next-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px;position:relative;overflow:hidden;}
+.up-next-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--red),var(--gold));}
+.up-next-label{font-family:'Barlow Condensed',sans-serif;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+.up-next-main{display:flex;align-items:center;gap:16px;margin-bottom:16px;}
+.up-next-icon{font-size:2.8rem;line-height:1;}
+.up-next-num{font-family:'Barlow Condensed',sans-serif;font-size:.78rem;color:var(--muted);letter-spacing:.08em;}
+.up-next-title{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:.04em;color:#fff;line-height:1.1;}
+.up-next-week{font-family:'Barlow Condensed',sans-serif;font-size:.8rem;color:var(--gold);margin-top:2px;}
+.up-next-runtime{font-family:'Barlow Condensed',sans-serif;font-size:.78rem;color:var(--muted);}
 
-  .subtitle {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 0.95rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--gold);
-    margin-bottom: 28px;
-  }
+.up-next-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.mark-watched-btn{font-family:'Barlow Condensed',sans-serif;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;padding:10px 24px;border-radius:6px;border:none;background:var(--red);color:#fff;cursor:pointer;transition:all .2s;font-weight:600;}
+.mark-watched-btn:hover{background:#c8001f;}
 
-  .progress-wrapper {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 20px 24px;
-    margin-bottom: 32px;
-    position: relative;
-    overflow: hidden;
-  }
+.stars{display:flex;gap:4px;align-items:center;}
+.star{font-size:1.1rem;cursor:pointer;color:rgba(255,255,255,.15);transition:color .15s;line-height:1;}
+.star.filled{color:var(--gold);}
+.star:hover,.star.hover{color:var(--gold);}
 
-  .progress-wrapper::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, var(--red), var(--gold));
-  }
+.all-done-msg{text-align:center;padding:32px;font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--gold);letter-spacing:.08em;}
 
-  .progress-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 4px;
-  }
+.time-remaining{background:linear-gradient(135deg,rgba(232,0,45,.08),rgba(240,165,0,.08));border:1px solid rgba(240,165,0,.2);border-radius:8px;padding:12px 16px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;}
+.tr-label{font-family:'Barlow Condensed',sans-serif;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+.tr-value{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--gold);}
 
-  .progress-label {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 0.8rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
+.controls{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;}
+.btn{font-family:'Barlow Condensed',sans-serif;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;padding:7px 16px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;transition:all .2s;}
+.btn:hover{border-color:var(--red);color:var(--text);}
+.btn-right{margin-left:auto;}
 
-  .progress-pct {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 2.4rem;
-    color: var(--gold);
-    line-height: 1;
-    transition: all 0.4s ease;
-  }
+.section-group{margin-bottom:20px;}
+.section-header{font-family:'Bebas Neue',sans-serif;font-size:.85rem;letter-spacing:.25em;text-transform:uppercase;padding:8px 0 6px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:8px;}
+.week-card{background:var(--card);border:1px solid var(--border);border-radius:8px;margin-bottom:6px;overflow:hidden;transition:border-color .3s,background .3s,box-shadow .3s;}
+.week-card:hover{border-color:rgba(232,0,45,.35);}
+.week-card.complete{border-color:var(--gold);background:linear-gradient(135deg,#151510,#111118);box-shadow:0 0 0 1px rgba(240,165,0,.2),0 4px 24px rgba(240,165,0,.12),inset 0 1px 0 rgba(240,165,0,.15);}
+.week-card.complete .week-toggle{background:linear-gradient(90deg,rgba(240,165,0,.08) 0%,transparent 100%);}
+.week-card.complete .week-num{color:var(--gold);}
+.week-card.complete .week-title{color:var(--gold);}
+.complete-badge{display:none;font-size:.65rem;font-family:'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--dark);background:var(--gold);padding:2px 8px;border-radius:3px;flex-shrink:0;font-weight:700;}
+.week-card.complete .complete-badge{display:inline-block;}
+.week-toggle{width:100%;display:flex;align-items:center;gap:10px;padding:11px 14px;background:none;border:none;color:var(--text);cursor:pointer;text-align:left;transition:background .3s;}
+.week-num{font-family:'Bebas Neue',sans-serif;font-size:.95rem;color:var(--red);min-width:68px;letter-spacing:.06em;transition:color .3s;}
+.week-title{font-family:'Barlow Condensed',sans-serif;font-size:.9rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;flex:1;color:var(--text);text-align:left;transition:color .3s;}
+.week-prog{font-family:'Barlow Condensed',sans-serif;font-size:.78rem;color:var(--muted);letter-spacing:.05em;}
+.week-prog.done{color:var(--gold);}
+.chevron{width:15px;height:15px;fill:none;stroke:var(--muted);stroke-width:2;transition:transform .25s ease;flex-shrink:0;}
+.week-card.open .chevron{transform:rotate(180deg);}
+.week-content{display:none;padding:4px 14px 12px;border-top:1px solid var(--border);}
+.week-card.open .week-content{display:block;}
 
-  .progress-count {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 0.85rem;
-    color: var(--muted);
-    margin-bottom: 10px;
-  }
+.movie-item{display:flex;align-items:center;gap:9px;padding:6px 4px;border-radius:4px;cursor:pointer;transition:background .15s;}
+.movie-item:hover{background:rgba(255,255,255,.04);}
+.movie-item input[type="checkbox"]{appearance:none;-webkit-appearance:none;width:15px;height:15px;border:1.5px solid rgba(255,255,255,.2);border-radius:3px;flex-shrink:0;cursor:pointer;transition:all .15s;position:relative;}
+.movie-item input[type="checkbox"]:checked{background:var(--red);border-color:var(--red);}
+.movie-item input[type="checkbox"]:checked::after{content:'';position:absolute;left:3px;top:1px;width:5px;height:8px;border:2px solid #fff;border-top:none;border-left:none;transform:rotate(45deg);}
+.movie-icon{font-size:1rem;flex-shrink:0;width:20px;text-align:center;line-height:1;transition:filter .2s;}
+.movie-item.checked .movie-icon{filter:grayscale(.6);opacity:.5;}
+.movie-num{font-family:'Barlow Condensed',sans-serif;font-size:.7rem;color:var(--muted);min-width:18px;text-align:right;flex-shrink:0;}
+.movie-name{font-size:.87rem;color:var(--text);flex:1;transition:color .15s;}
+.movie-item.checked .movie-name{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.2);}
+.movie-stars{display:flex;gap:2px;flex-shrink:0;}
+.movie-stars .star{font-size:.75rem;}
+.badge{font-size:.62rem;font-family:'Barlow Condensed',sans-serif;letter-spacing:.08em;padding:2px 5px;border-radius:3px;text-transform:uppercase;flex-shrink:0;background:rgba(240,165,0,.15);color:var(--gold);border:1px solid rgba(240,165,0,.3);}
 
-  .bar-track {
-    height: 10px;
-    background: rgba(255,255,255,0.06);
-    border-radius: 5px;
-    overflow: visible;
-    position: relative;
-  }
+.congrats{display:none;text-align:center;padding:24px;margin-top:24px;background:linear-gradient(135deg,rgba(232,0,45,.1),rgba(240,165,0,.1));border:1px solid rgba(240,165,0,.3);border-radius:12px;}
+.congrats.show{display:block;}
+.congrats h2{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--gold);letter-spacing:.1em;margin-bottom:6px;}
+.congrats p{color:var(--muted);font-size:.88rem;}
 
-  .bar-fill {
-    height: 100%;
-    border-radius: 5px;
-    background: linear-gradient(90deg, var(--red) 0%, #ff6a00 40%, var(--gold) 100%);
-    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
-    width: 0%;
-    position: relative;
-    overflow: hidden;
-  }
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;position:relative;overflow:hidden;}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.stat-card.red::before{background:var(--red);}
+.stat-card.gold::before{background:var(--gold);}
+.stat-card.blue::before{background:#4A9EFF;}
+.stat-card.purple::before{background:#B066FF;}
+.stat-label{font-family:'Barlow Condensed',sans-serif;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.stat-value{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;color:var(--text);line-height:1;}
+.stat-sub{font-family:'Barlow Condensed',sans-serif;font-size:.75rem;color:var(--muted);margin-top:3px;}
 
-  .bar-fill::after {
-    content: '';
-    position: absolute;
-    top: 0; left: -60%;
-    width: 50%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
-    animation: shimmer 2s infinite;
-  }
+.stats-section-title{font-family:'Bebas Neue',sans-serif;font-size:.85rem;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin:20px 0 10px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:6px;}
 
-  @keyframes shimmer {
-    0%   { left: -60%; }
-    100% { left: 120%; }
-  }
+.pace-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px;}
+.pace-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.pace-row:last-child{border-bottom:none;}
+.pace-key{font-family:'Barlow Condensed',sans-serif;font-size:.82rem;color:var(--muted);letter-spacing:.05em;}
+.pace-val{font-family:'Bebas Neue',sans-serif;font-size:1rem;color:var(--text);}
+.pace-val.good{color:#4cff8f;}
+.pace-val.warn{color:var(--gold);}
+.pace-val.bad{color:var(--red);}
 
-  .bar-glow {
-    position: absolute;
-    bottom: -4px;
-    left: 0;
-    height: 8px;
-    border-radius: 4px;
-    background: linear-gradient(90deg, var(--red), var(--gold));
-    filter: blur(6px);
-    opacity: 0.5;
-    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
-    width: 0%;
-    pointer-events: none;
-  }
+.rated-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.rated-row:last-child{border-bottom:none;}
+.rated-icon{font-size:1rem;width:20px;text-align:center;}
+.rated-name{font-size:.85rem;flex:1;color:var(--text);}
+.rated-stars{display:flex;gap:2px;}
+.rated-stars .star{font-size:.8rem;}
 
-  .controls {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 20px;
-    flex-wrap: wrap;
-  }
-
-  .btn {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 0.78rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    padding: 7px 16px;
-    border-radius: 4px;
-    border: 1px solid var(--border);
-    background: var(--card);
-    color: var(--muted);
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-
-  .btn:hover { border-color: var(--red); color: var(--text); }
-  .btn-right { margin-left: auto; }
-
-  .section-group { margin-bottom: 20px; }
-
-  .section-header {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 0.85rem;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-    padding: 8px 0 6px;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-    margin-bottom: 8px;
-  }
-
-  .week-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    margin-bottom: 6px;
-    overflow: hidden;
-    transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
-  }
-
-  .week-card:hover { border-color: rgba(232,0,45,0.35); }
-
-  .week-card.complete {
-    border-color: var(--gold);
-    background: linear-gradient(135deg, #151510, #111118);
-    box-shadow: 0 0 0 1px rgba(240,165,0,0.2), 0 4px 24px rgba(240,165,0,0.12), inset 0 1px 0 rgba(240,165,0,0.15);
-  }
-
-  .week-card.complete .week-toggle {
-    background: linear-gradient(90deg, rgba(240,165,0,0.08) 0%, transparent 100%);
-  }
-
-  .week-card.complete .week-num { color: var(--gold); }
-  .week-card.complete .week-title { color: var(--gold); }
-
-  .complete-badge {
-    display: none;
-    font-size: 0.65rem;
-    font-family: 'Barlow Condensed', sans-serif;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--dark);
-    background: var(--gold);
-    padding: 2px 8px;
-    border-radius: 3px;
-    flex-shrink: 0;
-    font-weight: 700;
-  }
-
-  .week-card.complete .complete-badge { display: inline-block; }
-
-  .week-toggle {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 16px;
-    background: none;
-    border: none;
-    color: var(--text);
-    cursor: pointer;
-    text-align: left;
-    transition: background 0.3s;
-  }
-
-  .week-num {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 1rem;
-    color: var(--red);
-    min-width: 72px;
-    letter-spacing: 0.06em;
-    transition: color 0.3s;
-  }
-
-  .week-title {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 0.95rem;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    flex: 1;
-    color: var(--text);
-    text-align: left;
-    transition: color 0.3s;
-  }
-
-  .week-prog {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 0.8rem;
-    color: var(--muted);
-    letter-spacing: 0.05em;
-  }
-
-  .week-prog.done { color: var(--gold); }
-
-  .chevron {
-    width: 16px; height: 16px;
-    fill: none;
-    stroke: var(--muted);
-    stroke-width: 2;
-    transition: transform 0.25s ease;
-    flex-shrink: 0;
-  }
-
-  .week-card.open .chevron { transform: rotate(180deg); }
-
-  .week-content {
-    display: none;
-    padding: 4px 16px 14px 16px;
-    border-top: 1px solid var(--border);
-  }
-
-  .week-card.open .week-content { display: block; }
-
-  .movie-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 7px 4px;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: background 0.15s;
-  }
-
-  .movie-item:hover { background: rgba(255,255,255,0.04); }
-
-  .movie-item input[type="checkbox"] {
-    appearance: none;
-    -webkit-appearance: none;
-    width: 16px; height: 16px;
-    border: 1.5px solid rgba(255,255,255,0.2);
-    border-radius: 3px;
-    flex-shrink: 0;
-    cursor: pointer;
-    transition: all 0.15s;
-    position: relative;
-  }
-
-  .movie-item input[type="checkbox"]:checked {
-    background: var(--red);
-    border-color: var(--red);
-  }
-
-  .movie-item input[type="checkbox"]:checked::after {
-    content: '';
-    position: absolute;
-    left: 4px; top: 1px;
-    width: 5px; height: 9px;
-    border: 2px solid white;
-    border-top: none; border-left: none;
-    transform: rotate(45deg);
-  }
-
-  .movie-icon {
-    font-size: 1.1rem;
-    flex-shrink: 0;
-    width: 22px;
-    text-align: center;
-    line-height: 1;
-    transition: filter 0.2s;
-  }
-
-  .movie-item.checked .movie-icon { filter: grayscale(0.6); opacity: 0.5; }
-
-  .movie-num {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 0.72rem;
-    color: var(--muted);
-    min-width: 20px;
-    text-align: right;
-    flex-shrink: 0;
-  }
-
-  .movie-name {
-    font-size: 0.9rem;
-    color: var(--text);
-    flex: 1;
-    transition: color 0.15s;
-  }
-
-  .movie-item.checked .movie-name {
-    color: var(--muted);
-    text-decoration: line-through;
-    text-decoration-color: rgba(255,255,255,0.2);
-  }
-
-  .badge {
-    font-size: 0.65rem;
-    font-family: 'Barlow Condensed', sans-serif;
-    letter-spacing: 0.08em;
-    padding: 2px 6px;
-    border-radius: 3px;
-    text-transform: uppercase;
-    flex-shrink: 0;
-    background: rgba(240,165,0,0.15);
-    color: var(--gold);
-    border: 1px solid rgba(240,165,0,0.3);
-  }
-
-  .congrats {
-    display: none;
-    text-align: center;
-    padding: 24px;
-    margin-top: 24px;
-    background: linear-gradient(135deg, rgba(232,0,45,0.1), rgba(240,165,0,0.1));
-    border: 1px solid rgba(240,165,0,0.3);
-    border-radius: 12px;
-  }
-
-  .congrats.show { display: block; }
-
-  .congrats h2 {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 2rem;
-    color: var(--gold);
-    letter-spacing: 0.1em;
-    margin-bottom: 6px;
-  }
-
-  .congrats p { color: var(--muted); font-size: 0.9rem; }
+#confetti-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;}
 </style>
 </head>
 <body>
+<canvas id="confetti-canvas"></canvas>
 <div class="container">
 
   <header>
     <div class="marvel-logo">MARVEL</div>
     <h1>Ultimate MCU Watch Schedule</h1>
-    <p class="subtitle">Road to Avengers: Doomsday — Dec 2026</p>
+    <p class="subtitle">Road to Avengers: Doomsday — Dec 18, 2026</p>
   </header>
 
-  <div class="progress-wrapper">
-    <div class="progress-top">
-      <span class="progress-label">Overall Progress</span>
-      <span class="progress-pct" id="pct">0%</span>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('upnext')">▶ Up Next</button>
+    <button class="tab-btn" onclick="switchTab('checklist')">☑ Checklist</button>
+    <button class="tab-btn" onclick="switchTab('stats')">📊 Stats</button>
+  </div>
+
+  <div class="tab-pane active" id="tab-upnext">
+    <div class="countdown-bar">
+      <div class="cd-block"><div class="cd-num" id="cd-d">--</div><div class="cd-lbl">Days</div></div>
+      <div class="cd-block"><div class="cd-num" id="cd-h">--</div><div class="cd-lbl">Hours</div></div>
+      <div class="cd-block"><div class="cd-num" id="cd-m">--</div><div class="cd-lbl">Mins</div></div>
+      <div class="cd-block"><div class="cd-num" id="cd-s">--</div><div class="cd-lbl">Secs</div></div>
     </div>
-    <div class="progress-count" id="count-label">0 of 95 watched</div>
-    <div class="bar-track">
-      <div class="bar-fill" id="bar"></div>
-      <div class="bar-glow" id="bar-glow"></div>
+    <div class="progress-wrapper">
+      <div class="progress-top"><span class="progress-label">Overall Progress</span><span class="progress-pct" id="pct2">0%</span></div>
+      <div class="progress-count" id="count-label2">0 of 95 watched</div>
+      <div class="bar-track"><div class="bar-fill" id="bar2"></div><div class="bar-glow" id="bar-glow2"></div></div>
+    </div>
+    <div id="up-next-container"></div>
+    <div class="time-remaining">
+      <span class="tr-label">⏱ Watch time remaining</span>
+      <span class="tr-value" id="time-remaining">-- hrs</span>
     </div>
   </div>
 
-  <div class="controls">
-    <button class="btn" id="btn-check-all">Check All</button>
-    <button class="btn" id="btn-uncheck-all">Uncheck All</button>
-    <button class="btn btn-right" id="btn-expand-all">Expand All</button>
-    <button class="btn" id="btn-collapse-all">Collapse All</button>
+  <div class="tab-pane" id="tab-checklist">
+    <div class="progress-wrapper">
+      <div class="progress-top"><span class="progress-label">Overall Progress</span><span class="progress-pct" id="pct">0%</span></div>
+      <div class="progress-count" id="count-label">0 of 95 watched</div>
+      <div class="bar-track"><div class="bar-fill" id="bar"></div><div class="bar-glow" id="bar-glow"></div></div>
+    </div>
+    <div class="controls">
+      <button class="btn" id="btn-check-all">Check All</button>
+      <button class="btn" id="btn-uncheck-all">Uncheck All</button>
+      <button class="btn btn-right" id="btn-expand-all">Expand All</button>
+      <button class="btn" id="btn-collapse-all">Collapse All</button>
+    </div>
+    <div id="checklist"></div>
+    <div class="congrats" id="congrats">
+      <h2>You're Ready for Doomsday!</h2>
+      <p>All 95 entries watched. The Multiverse awaits.</p>
+    </div>
   </div>
 
-  <div id="checklist"></div>
-  <div class="congrats" id="congrats">
-    <h2>You're Ready for Doomsday!</h2>
-    <p>All 95 entries watched. The Multiverse awaits.</p>
+  <div class="tab-pane" id="tab-stats">
+    <div class="stats-grid">
+      <div class="stat-card red"><div class="stat-label">Watched</div><div class="stat-value" id="s-watched">0</div><div class="stat-sub">of 95 titles</div></div>
+      <div class="stat-card gold"><div class="stat-label">Hours Watched</div><div class="stat-value" id="s-hrs-done">0h</div><div class="stat-sub" id="s-hrs-left">-- hrs remaining</div></div>
+      <div class="stat-card blue"><div class="stat-label">Avg Rating</div><div class="stat-value" id="s-avg-rating">—</div><div class="stat-sub" id="s-rated-count">0 titles rated</div></div>
+      <div class="stat-card purple"><div class="stat-label">Weeks Done</div><div class="stat-value" id="s-weeks-done">0</div><div class="stat-sub">of 26 weeks</div></div>
+    </div>
+    <div class="stats-section-title">📈 Watch Pace</div>
+    <div class="pace-card">
+      <div class="pace-row"><span class="pace-key">Days until Doomsday</span><span class="pace-val" id="p-days">--</span></div>
+      <div class="pace-row"><span class="pace-key">Titles remaining</span><span class="pace-val" id="p-remaining">--</span></div>
+      <div class="pace-row"><span class="pace-key">Needed per day</span><span class="pace-val" id="p-per-day">--</span></div>
+      <div class="pace-row"><span class="pace-key">Your pace (last 7 days)</span><span class="pace-val" id="p-your-pace">--</span></div>
+      <div class="pace-row"><span class="pace-key">On track?</span><span class="pace-val" id="p-on-track">--</span></div>
+    </div>
+    <div class="stats-section-title">⭐ Your Top Rated</div>
+    <div class="pace-card" id="top-rated-list">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:.85rem;color:var(--muted);padding:8px 0;">Rate titles in the checklist to see them here.</div>
+    </div>
   </div>
 
 </div>
 
 <script>
-var icons = {
-  1:'🦾',2:'💚',3:'🦾',4:'⚡',5:'🛡️',6:'⚡',
-  7:'🦾',8:'⚡',9:'🛡️',10:'🌌',11:'🌌',12:'🤖',
-  13:'🐜',14:'🕊️',15:'🐾',16:'🕷️',17:'🔮',18:'⚡',
-  19:'💫',20:'🐜',21:'✨',22:'💫',23:'🕷️',
-  24:'👁️',25:'🐍',26:'❓',27:'🦅',28:'🕸️',29:'🐉',
-  30:'🌍',31:'🎯',
-  32:'😈',33:'🔦',34:'😈',35:'🦁',36:'☯️',
-  37:'🤝',38:'💀',39:'🔦',40:'🦁',41:'☯️',
-  42:'😈',43:'💀',44:'🔦',
-  45:'🕷️',46:'🕷️',47:'🕷️',48:'🕷️',49:'🕷️',
-  50:'🦠',51:'🦠',52:'🕷️',
-  53:'🌙',54:'🔮',55:'✨',
-  56:'⚡',57:'💚',58:'🐺',59:'🐾',
-  60:'🐜',61:'🌌',62:'🔵',
-  63:'🐍',64:'✨',
-  65:'🦻',66:'🧬',
-  67:'🧬',68:'🧬',69:'🧬',70:'🐺',71:'🧬',
-  72:'🐺',73:'🧬',74:'🧬',75:'🐺',76:'🧬',77:'🧬',
-  78:'🧛',79:'🧛',80:'🧛',81:'😈',82:'⚔️',
-  83:'4️⃣',84:'4️⃣',85:'💥',86:'💥',87:'💥',
-  88:'🕷️',89:'😈',90:'💀',91:'🕷️',92:'🛡️',93:'💥',94:'4️⃣',
-  95:'💫'
-};
+var icons={1:'🦾',2:'💚',3:'🦾',4:'⚡',5:'🛡️',6:'⚡',7:'🦾',8:'⚡',9:'🛡️',10:'🌌',11:'🌌',12:'🤖',13:'🐜',14:'🕊️',15:'🐾',16:'🕷️',17:'🔮',18:'⚡',19:'💫',20:'🐜',21:'✨',22:'💫',23:'🕷️',24:'👁️',25:'🐍',26:'❓',27:'🦅',28:'🕸️',29:'🐉',30:'🌍',31:'🎯',32:'😈',33:'🔦',34:'😈',35:'🦁',36:'☯️',37:'🤝',38:'💀',39:'🔦',40:'🦁',41:'☯️',42:'😈',43:'💀',44:'🔦',45:'🕷️',46:'🕷️',47:'🕷️',48:'🕷️',49:'🕷️',50:'🦠',51:'🦠',52:'🕷️',53:'🌙',54:'🔮',55:'✨',56:'⚡',57:'💚',58:'🐺',59:'🐾',60:'🐜',61:'🌌',62:'🔵',63:'🐍',64:'✨',65:'🦻',66:'🧬',67:'🧬',68:'🧬',69:'🧬',70:'🐺',71:'🧬',72:'🐺',73:'🧬',74:'🧬',75:'🐺',76:'🧬',77:'🧬',78:'🧛',79:'🧛',80:'🧛',81:'😈',82:'⚔️',83:'4️⃣',84:'4️⃣',85:'💥',86:'💥',87:'💥',88:'🕷️',89:'😈',90:'💀',91:'🕷️',92:'🛡️',93:'💥',94:'4️⃣',95:'💫'};
 
-var weeks_data = [
-  { section:"WEEKS 1–4: The Infinity Saga", color:"#4A9EFF", weeks:[
-    { id:"w1", label:"Week 1", items:[
-      {n:1,t:"Iron Man"},{n:2,t:"The Incredible Hulk"},{n:3,t:"Iron Man 2"},
-      {n:4,t:"Thor"},{n:5,t:"Captain America: The First Avenger"},{n:6,t:"The Avengers"}
-    ]},
-    { id:"w2", label:"Week 2", items:[
-      {n:7,t:"Iron Man 3"},{n:8,t:"Thor: The Dark World"},{n:9,t:"Captain America: The Winter Soldier"},
-      {n:10,t:"Guardians of the Galaxy"},{n:11,t:"Guardians of the Galaxy Vol. 2"},{n:12,t:"Avengers: Age of Ultron"}
-    ]},
-    { id:"w3", label:"Week 3", items:[
-      {n:13,t:"Ant-Man"},{n:14,t:"Captain America: Civil War"},{n:15,t:"Black Panther"},
-      {n:16,t:"Spider-Man: Homecoming"},{n:17,t:"Doctor Strange"},{n:18,t:"Thor: Ragnarok"}
-    ]},
-    { id:"w4", label:"Week 4", items:[
-      {n:19,t:"Avengers: Infinity War"},{n:20,t:"Ant-Man and the Wasp"},{n:21,t:"Captain Marvel"},
-      {n:22,t:"Avengers: Endgame"},{n:23,t:"Spider-Man: Far From Home"}
-    ]}
+var runtimes={1:126,2:112,3:124,4:115,5:124,6:143,7:130,8:112,9:136,10:121,11:136,12:141,13:117,14:147,15:134,16:147,17:115,18:130,19:149,20:118,21:124,22:181,23:129,24:300,25:360,26:300,27:276,28:134,29:132,30:157,31:360,32:780,33:660,34:780,35:660,36:660,37:87,38:660,39:660,40:660,41:660,42:780,43:660,44:660,45:121,46:127,47:156,48:136,49:112,50:112,51:97,52:148,53:360,54:126,55:360,56:119,57:360,58:65,59:161,60:125,61:150,62:360,63:360,64:105,65:360,66:360,67:104,68:134,69:104,70:107,71:132,72:126,73:131,74:144,75:137,76:113,77:94,78:120,79:117,80:113,81:103,82:97,83:106,84:92,85:108,86:119,87:128,88:360,89:360,90:120,91:120,92:118,93:110,94:125,95:181};
+
+var weeks_data=[
+  {section:"WEEKS 1–4: The Infinity Saga",color:"#4A9EFF",weeks:[
+    {id:"w1",label:"Week 1",items:[{n:1,t:"Iron Man"},{n:2,t:"The Incredible Hulk"},{n:3,t:"Iron Man 2"},{n:4,t:"Thor"},{n:5,t:"Captain America: The First Avenger"},{n:6,t:"The Avengers"}]},
+    {id:"w2",label:"Week 2",items:[{n:7,t:"Iron Man 3"},{n:8,t:"Thor: The Dark World"},{n:9,t:"Captain America: The Winter Soldier"},{n:10,t:"Guardians of the Galaxy"},{n:11,t:"Guardians of the Galaxy Vol. 2"},{n:12,t:"Avengers: Age of Ultron"}]},
+    {id:"w3",label:"Week 3",items:[{n:13,t:"Ant-Man"},{n:14,t:"Captain America: Civil War"},{n:15,t:"Black Panther"},{n:16,t:"Spider-Man: Homecoming"},{n:17,t:"Doctor Strange"},{n:18,t:"Thor: Ragnarok"}]},
+    {id:"w4",label:"Week 4",items:[{n:19,t:"Avengers: Infinity War"},{n:20,t:"Ant-Man and the Wasp"},{n:21,t:"Captain Marvel"},{n:22,t:"Avengers: Endgame"},{n:23,t:"Spider-Man: Far From Home"}]}
   ]},
-  { section:"WEEKS 5–7: Multiverse Setup", color:"#B066FF", weeks:[
-    { id:"w5", label:"Week 5", items:[{n:24,t:"WandaVision"},{n:25,t:"Loki Season 1"}]},
-    { id:"w6", label:"Week 6", items:[
-      {n:26,t:"What If...? Season 1"},{n:27,t:"Falcon and the Winter Soldier"},
-      {n:28,t:"Black Widow"},{n:29,t:"Shang-Chi"}
-    ]},
-    { id:"w7", label:"Week 7", items:[{n:30,t:"Eternals"},{n:31,t:"Hawkeye"}]}
+  {section:"WEEKS 5–7: Multiverse Setup",color:"#B066FF",weeks:[
+    {id:"w5",label:"Week 5",items:[{n:24,t:"WandaVision"},{n:25,t:"Loki Season 1"}]},
+    {id:"w6",label:"Week 6",items:[{n:26,t:"What If...? Season 1"},{n:27,t:"Falcon and the Winter Soldier"},{n:28,t:"Black Widow"},{n:29,t:"Shang-Chi"}]},
+    {id:"w7",label:"Week 7",items:[{n:30,t:"Eternals"},{n:31,t:"Hawkeye"}]}
   ]},
-  { section:"WEEKS 8–13: Defenders Saga", color:"#FF3030", weeks:[
-    { id:"w8",  label:"Week 8",  items:[{n:32,t:"Daredevil Season 1"}]},
-    { id:"w9",  label:"Week 9",  items:[{n:33,t:"Jessica Jones Season 1"},{n:34,t:"Daredevil Season 2"}]},
-    { id:"w10", label:"Week 10", items:[{n:35,t:"Luke Cage Season 1"},{n:36,t:"Iron Fist Season 1"}]},
-    { id:"w11", label:"Week 11", items:[{n:37,t:"The Defenders"},{n:38,t:"The Punisher Season 1"}]},
-    { id:"w12", label:"Week 12", items:[{n:39,t:"Jessica Jones Season 2"},{n:40,t:"Luke Cage Season 2"},{n:41,t:"Iron Fist Season 2"}]},
-    { id:"w13", label:"Week 13", items:[
-      {n:42,t:"Daredevil Season 3",star:true},{n:43,t:"The Punisher Season 2"},{n:44,t:"Jessica Jones Season 3"}
-    ]}
+  {section:"WEEKS 8–13: Defenders Saga",color:"#FF3030",weeks:[
+    {id:"w8",label:"Week 8",items:[{n:32,t:"Daredevil Season 1"}]},
+    {id:"w9",label:"Week 9",items:[{n:33,t:"Jessica Jones Season 1"},{n:34,t:"Daredevil Season 2"}]},
+    {id:"w10",label:"Week 10",items:[{n:35,t:"Luke Cage Season 1"},{n:36,t:"Iron Fist Season 1"}]},
+    {id:"w11",label:"Week 11",items:[{n:37,t:"The Defenders"},{n:38,t:"The Punisher Season 1"}]},
+    {id:"w12",label:"Week 12",items:[{n:39,t:"Jessica Jones Season 2"},{n:40,t:"Luke Cage Season 2"},{n:41,t:"Iron Fist Season 2"}]},
+    {id:"w13",label:"Week 13",items:[{n:42,t:"Daredevil Season 3",star:true},{n:43,t:"The Punisher Season 2"},{n:44,t:"Jessica Jones Season 3"}]}
   ]},
-  { section:"WEEK 14: Legacy Spider-Man (Pre-NWH)", color:"#FF6B35", weeks:[
-    { id:"w14", label:"Week 14", items:[
-      {n:45,t:"Spider-Man (2002)"},{n:46,t:"Spider-Man 2"},{n:47,t:"Spider-Man 3"},
-      {n:48,t:"The Amazing Spider-Man"},{n:49,t:"The Amazing Spider-Man 2"}
-    ]}
+  {section:"WEEK 14: Legacy Spider-Man (Pre-NWH)",color:"#FF6B35",weeks:[
+    {id:"w14",label:"Week 14",items:[{n:45,t:"Spider-Man (2002)"},{n:46,t:"Spider-Man 2"},{n:47,t:"Spider-Man 3"},{n:48,t:"The Amazing Spider-Man"},{n:49,t:"The Amazing Spider-Man 2"}]}
   ]},
-  { section:"WEEK 15: Venom + No Way Home", color:"#9B59B6", weeks:[
-    { id:"w15", label:"Week 15", items:[
-      {n:50,t:"Venom"},{n:51,t:"Venom: Let There Be Carnage"},{n:52,t:"Spider-Man: No Way Home",star:true}
-    ]}
+  {section:"WEEK 15: Venom + No Way Home",color:"#9B59B6",weeks:[
+    {id:"w15",label:"Week 15",items:[{n:50,t:"Venom"},{n:51,t:"Venom: Let There Be Carnage"},{n:52,t:"Spider-Man: No Way Home",star:true}]}
   ]},
-  { section:"WEEKS 16–17: Multiverse Expands", color:"#1ABCFE", weeks:[
-    { id:"w16", label:"Week 16", items:[
-      {n:53,t:"Moon Knight"},{n:54,t:"Doctor Strange in the Multiverse of Madness"},{n:55,t:"Ms. Marvel"}
-    ]},
-    { id:"w17", label:"Week 17", items:[
-      {n:56,t:"Thor: Love and Thunder"},{n:57,t:"She-Hulk"},
-      {n:58,t:"Werewolf by Night"},{n:59,t:"Black Panther: Wakanda Forever"}
-    ]}
+  {section:"WEEKS 16–17: Multiverse Expands",color:"#1ABCFE",weeks:[
+    {id:"w16",label:"Week 16",items:[{n:53,t:"Moon Knight"},{n:54,t:"Doctor Strange in the Multiverse of Madness"},{n:55,t:"Ms. Marvel"}]},
+    {id:"w17",label:"Week 17",items:[{n:56,t:"Thor: Love and Thunder"},{n:57,t:"She-Hulk"},{n:58,t:"Werewolf by Night"},{n:59,t:"Black Panther: Wakanda Forever"}]}
   ]},
-  { section:"WEEKS 18–19: Kang + Cosmic Arc", color:"#F0A500", weeks:[
-    { id:"w18", label:"Week 18", items:[
-      {n:60,t:"Ant-Man: Quantumania"},{n:61,t:"Guardians of the Galaxy Vol. 3"},{n:62,t:"Secret Invasion"}
-    ]},
-    { id:"w19", label:"Week 19", items:[{n:63,t:"Loki Season 2",star:true},{n:64,t:"The Marvels"}]}
+  {section:"WEEKS 18–19: Kang + Cosmic Arc",color:"#F0A500",weeks:[
+    {id:"w18",label:"Week 18",items:[{n:60,t:"Ant-Man: Quantumania"},{n:61,t:"Guardians of the Galaxy Vol. 3"},{n:62,t:"Secret Invasion"}]},
+    {id:"w19",label:"Week 19",items:[{n:63,t:"Loki Season 2",star:true},{n:64,t:"The Marvels"}]}
   ]},
-  { section:"WEEK 20: Street + Animated Multiverse", color:"#E8002D", weeks:[
-    { id:"w20", label:"Week 20", items:[{n:65,t:"Echo"},{n:66,t:"X-Men '97",star:true}]}
+  {section:"WEEK 20: Street + Animated Multiverse",color:"#E8002D",weeks:[
+    {id:"w20",label:"Week 20",items:[{n:65,t:"Echo"},{n:66,t:"X-Men '97",star:true}]}
   ]},
-  { section:"WEEKS 21–22: X-Men Universe", color:"#FFD700", weeks:[
-    { id:"w21", label:"Week 21", items:[
-      {n:67,t:"X-Men (2000)"},{n:68,t:"X2 (2003)"},{n:69,t:"X-Men: The Last Stand (2006)"},
-      {n:70,t:"X-Men Origins: Wolverine (2009)"},{n:71,t:"X-Men: First Class (2011)"}
-    ]},
-    { id:"w22", label:"Week 22", items:[
-      {n:72,t:"The Wolverine (2013)"},{n:73,t:"Days of Future Past (2014)"},{n:74,t:"Apocalypse (2016)"},
-      {n:75,t:"Logan (2017)",star:true},{n:76,t:"Dark Phoenix (2019)"},{n:77,t:"New Mutants (2020)"}
-    ]}
+  {section:"WEEKS 21–22: X-Men Universe",color:"#FFD700",weeks:[
+    {id:"w21",label:"Week 21",items:[{n:67,t:"X-Men (2000)"},{n:68,t:"X2 (2003)"},{n:69,t:"X-Men: The Last Stand (2006)"},{n:70,t:"X-Men Origins: Wolverine (2009)"},{n:71,t:"X-Men: First Class (2011)"}]},
+    {id:"w22",label:"Week 22",items:[{n:72,t:"The Wolverine (2013)"},{n:73,t:"Days of Future Past (2014)"},{n:74,t:"Apocalypse (2016)"},{n:75,t:"Logan (2017)",star:true},{n:76,t:"Dark Phoenix (2019)"},{n:77,t:"New Mutants (2020)"}]}
   ]},
-  { section:"WEEK 23: Legacy Marvel (Pre-Deadpool)", color:"#999", weeks:[
-    { id:"w23", label:"Week 23", items:[
-      {n:78,t:"Blade"},{n:79,t:"Blade II"},{n:80,t:"Blade Trinity"},
-      {n:81,t:"Daredevil (2003)"},{n:82,t:"Elektra"}
-    ]}
+  {section:"WEEK 23: Legacy Marvel (Pre-Deadpool)",color:"#999",weeks:[
+    {id:"w23",label:"Week 23",items:[{n:78,t:"Blade"},{n:79,t:"Blade II"},{n:80,t:"Blade Trinity"},{n:81,t:"Daredevil (2003)"},{n:82,t:"Elektra"}]}
   ]},
-  { section:"WEEK 24: Fantastic Four + Deadpool Saga", color:"#4A9EFF", weeks:[
-    { id:"w24", label:"Week 24", items:[
-      {n:83,t:"Fantastic Four (2005)"},{n:84,t:"Fantastic Four: Rise of the Silver Surfer (2007)"},
-      {n:85,t:"Deadpool"},{n:86,t:"Deadpool 2"},{n:87,t:"Deadpool & Wolverine",star:true}
-    ]}
+  {section:"WEEK 24: Fantastic Four + Deadpool Saga",color:"#4A9EFF",weeks:[
+    {id:"w24",label:"Week 24",items:[{n:83,t:"Fantastic Four (2005)"},{n:84,t:"Fantastic Four: Rise of the Silver Surfer (2007)"},{n:85,t:"Deadpool"},{n:86,t:"Deadpool 2"},{n:87,t:"Deadpool & Wolverine",star:true}]}
   ]},
-  { section:"WEEKS 25–26: Final Stretch (Pre-Doomsday)", color:"#E8002D", weeks:[
-    { id:"w2526", label:"Weeks 25–26", items:[
-      {n:88,t:"Agatha All Along"},{n:89,t:"Daredevil: Born Again",star:true},
-      {n:90,t:"The Punisher (Special Presentation)",star:true},
-      {n:91,t:"Spider-Man: Brand New Day",star:true},
-      {n:92,t:"Captain America: Brave New World",star:true},
-      {n:93,t:"Thunderbolts*",star:true},{n:94,t:"The Fantastic Four*",star:true}
-    ]}
+  {section:"WEEKS 25–26: Final Stretch (Pre-Doomsday)",color:"#E8002D",weeks:[
+    {id:"w2526",label:"Weeks 25–26",items:[{n:88,t:"Agatha All Along"},{n:89,t:"Daredevil: Born Again",star:true},{n:90,t:"The Punisher (Special Presentation)",star:true},{n:91,t:"Spider-Man: Brand New Day",star:true},{n:92,t:"Captain America: Brave New World",star:true},{n:93,t:"Thunderbolts*",star:true},{n:94,t:"The Fantastic Four*",star:true}]}
   ]},
-  { section:"Final Watch", color:"#F0A500", weeks:[
-    { id:"wfinal", label:"Final Watch", items:[
-      {n:95,t:"Avengers: Endgame (REWATCH)",star:true}
-    ]}
+  {section:"Final Watch",color:"#F0A500",weeks:[
+    {id:"wfinal",label:"Final Watch",items:[{n:95,t:"Avengers: Endgame (REWATCH)",star:true}]}
   ]}
 ];
 
-function getKey(n) { return 'mcu_' + n; }
-function loadState(n) { try { return localStorage.getItem(getKey(n)) === '1'; } catch(e) { return false; } }
-function saveState(n, v) { try { localStorage.setItem(getKey(n), v ? '1' : '0'); } catch(e) {} }
+var allItems=[];
+weeks_data.forEach(function(s){s.weeks.forEach(function(w){w.items.forEach(function(item){allItems.push({n:item.n,t:item.t,star:item.star||false,weekLabel:w.label,section:s.section});});});});
 
-function updateProgress() {
-  var all = document.querySelectorAll('.movie-cb');
-  var checked = document.querySelectorAll('.movie-cb:checked');
-  var total = all.length, done = checked.length;
-  var pct = total ? Math.round(done / total * 100) : 0;
-  document.getElementById('pct').textContent = pct + '%';
-  document.getElementById('count-label').textContent = done + ' of ' + total + ' watched';
-  document.getElementById('bar').style.width = pct + '%';
-  document.getElementById('bar-glow').style.width = pct + '%';
-  document.getElementById('congrats').className = 'congrats' + (pct === 100 ? ' show' : '');
-  document.querySelectorAll('.week-card').forEach(function(card) {
-    var cbs = card.querySelectorAll('.movie-cb');
-    var dcbs = card.querySelectorAll('.movie-cb:checked');
-    var lbl = card.querySelector('.week-prog');
-    if (lbl) {
-      lbl.textContent = dcbs.length + '/' + cbs.length;
-      lbl.className = 'week-prog' + (dcbs.length === cbs.length && cbs.length > 0 ? ' done' : '');
-    }
-    card.classList.toggle('complete', dcbs.length === cbs.length && cbs.length > 0);
-  });
+function getKey(n){return'mcu_'+n;}
+function getRatingKey(n){return'mcu_r_'+n;}
+function getWatchedDatesKey(){return'mcu_dates';}
+function loadState(n){try{return localStorage.getItem(getKey(n))==='1';}catch(e){return false;}}
+function saveState(n,v){try{localStorage.setItem(getKey(n),v?'1':'0');}catch(e){}}
+function loadRating(n){try{var r=parseInt(localStorage.getItem(getRatingKey(n)));return isNaN(r)?0:r;}catch(e){return 0;}}
+function saveRating(n,v){try{localStorage.setItem(getRatingKey(n),v);}catch(e){}}
+function loadWatchedDates(){try{var d=localStorage.getItem(getWatchedDatesKey());return d?JSON.parse(d):{};}catch(e){return{};}}
+function saveWatchedDate(n){try{var d=loadWatchedDates();if(!d[n]){d[n]=Date.now();localStorage.setItem(getWatchedDatesKey(),JSON.stringify(d));}}catch(e){}}
+function removeWatchedDate(n){try{var d=loadWatchedDates();delete d[n];localStorage.setItem(getWatchedDatesKey(),JSON.stringify(d));}catch(e){}}
+
+var canvas=document.getElementById('confetti-canvas');
+var ctx=canvas.getContext('2d');
+var particles=[];
+var confettiRunning=false;
+
+function launchConfetti(){
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  var colors=['#E8002D','#F0A500','#fff','#4A9EFF','#B066FF'];
+  for(var i=0;i<120;i++){particles.push({x:Math.random()*canvas.width,y:-10,w:Math.random()*8+4,h:Math.random()*4+3,color:colors[Math.floor(Math.random()*colors.length)],rot:Math.random()*360,vy:Math.random()*3+2,vx:(Math.random()-.5)*2,vrot:Math.random()*4-2,life:1});}
+  if(!confettiRunning){confettiRunning=true;animateConfetti();}
 }
 
-var cl = document.getElementById('checklist');
+function animateConfetti(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles=particles.filter(function(p){return p.y<canvas.height+20&&p.life>0;});
+  particles.forEach(function(p){
+    p.y+=p.vy;p.x+=p.vx;p.rot+=p.vrot;p.life-=0.008;
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);
+    ctx.globalAlpha=p.life;ctx.fillStyle=p.color;
+    ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();
+  });
+  if(particles.length>0){requestAnimationFrame(animateConfetti);}
+  else{confettiRunning=false;ctx.clearRect(0,0,canvas.width,canvas.height);}
+}
 
-weeks_data.forEach(function(section) {
-  var sg = document.createElement('div');
-  sg.className = 'section-group';
-  var sh = document.createElement('div');
-  sh.className = 'section-header';
-  sh.textContent = section.section;
-  sh.style.color = section.color;
-  sg.appendChild(sh);
+var DOOMSDAY=new Date('2026-12-18T00:00:00');
+function updateCountdown(){
+  var now=new Date();var diff=DOOMSDAY-now;
+  if(diff<=0){document.getElementById('cd-d').textContent='0';document.getElementById('cd-h').textContent='0';document.getElementById('cd-m').textContent='0';document.getElementById('cd-s').textContent='0';return;}
+  document.getElementById('cd-d').textContent=Math.floor(diff/86400000);
+  document.getElementById('cd-h').textContent=Math.floor((diff%86400000)/3600000);
+  document.getElementById('cd-m').textContent=Math.floor((diff%3600000)/60000);
+  document.getElementById('cd-s').textContent=Math.floor((diff%60000)/1000);
+}
+setInterval(updateCountdown,1000);updateCountdown();
 
-  section.weeks.forEach(function(week) {
-    var card = document.createElement('div');
-    card.className = 'week-card';
-    var btn = document.createElement('button');
-    btn.className = 'week-toggle';
-    var numSpan = document.createElement('span');
-    numSpan.className = 'week-num';
-    numSpan.textContent = week.label;
-    var titleSpan = document.createElement('span');
-    titleSpan.className = 'week-title';
-    titleSpan.textContent = week.items.length + ' title' + (week.items.length > 1 ? 's' : '');
-    var progSpan = document.createElement('span');
-    progSpan.className = 'week-prog';
-    progSpan.textContent = '0/' + week.items.length;
-    var compBadge = document.createElement('span');
-    compBadge.className = 'complete-badge';
-    compBadge.textContent = '✓ Done';
-    var chevron = document.createElementNS('http://www.w3.org/2000/svg','svg');
-    chevron.setAttribute('class','chevron');
-    chevron.setAttribute('viewBox','0 0 24 24');
-    var poly = document.createElementNS('http://www.w3.org/2000/svg','polyline');
-    poly.setAttribute('points','6 9 12 15 18 9');
-    chevron.appendChild(poly);
-    btn.appendChild(numSpan);
-    btn.appendChild(titleSpan);
-    btn.appendChild(progSpan);
-    btn.appendChild(compBadge);
-    btn.appendChild(chevron);
-    btn.addEventListener('click', function() { card.classList.toggle('open'); });
-    var content = document.createElement('div');
-    content.className = 'week-content';
-
-    week.items.forEach(function(item) {
-      var row = document.createElement('label');
-      row.className = 'movie-item' + (loadState(item.n) ? ' checked' : '');
-      var cb = document.createElement('input');
-      cb.type = 'checkbox';
-      cb.className = 'movie-cb';
-      cb.checked = loadState(item.n);
-      cb.addEventListener('change', function() {
-        saveState(item.n, cb.checked);
-        row.className = 'movie-item' + (cb.checked ? ' checked' : '');
-        updateProgress();
+function makeStars(n,size){
+  var wrap=document.createElement('div');wrap.className='stars';
+  var rating=loadRating(n);
+  for(var i=1;i<=5;i++){
+    (function(val){
+      var s=document.createElement('span');s.className='star'+(val<=rating?' filled':'');s.textContent='★';
+      if(size==='sm'){s.style.fontSize='.75rem';}
+      s.addEventListener('mouseenter',function(){wrap.querySelectorAll('.star').forEach(function(st,idx){st.classList.toggle('hover',idx<val);});});
+      s.addEventListener('mouseleave',function(){wrap.querySelectorAll('.star').forEach(function(st){st.classList.remove('hover');});});
+      s.addEventListener('click',function(e){
+        e.preventDefault();e.stopPropagation();
+        var newRating=loadRating(n)===val?0:val;
+        saveRating(n,newRating);
+        wrap.querySelectorAll('.star').forEach(function(st,idx){st.classList.toggle('filled',idx<newRating);});
+        updateStats();
       });
-      var iconEl = document.createElement('span');
-      iconEl.className = 'movie-icon';
-      iconEl.textContent = icons[item.n] || '🎬';
-      var numEl = document.createElement('span');
-      numEl.className = 'movie-num';
-      numEl.textContent = item.n;
-      var nameEl = document.createElement('span');
-      nameEl.className = 'movie-name';
-      nameEl.textContent = item.t;
-      row.appendChild(cb);
-      row.appendChild(iconEl);
-      row.appendChild(numEl);
-      row.appendChild(nameEl);
-      if (item.star) {
-        var badge = document.createElement('span');
-        badge.className = 'badge';
-        badge.textContent = 'New';
-        row.appendChild(badge);
-      }
+      wrap.appendChild(s);
+    })(i);
+  }
+  return wrap;
+}
+
+var prevCompleteStates={};
+
+function updateProgress(){
+  var total=allItems.length,done=0,hrsDone=0,hrsLeft=0;
+  allItems.forEach(function(item){
+    if(loadState(item.n)){done++;hrsDone+=runtimes[item.n]||90;}
+    else{hrsLeft+=runtimes[item.n]||90;}
+  });
+  var pct=total?Math.round(done/total*100):0;
+  ['','2'].forEach(function(sfx){
+    var pel=document.getElementById('pct'+sfx);var cel=document.getElementById('count-label'+sfx);
+    var bar=document.getElementById('bar'+sfx);var glow=document.getElementById('bar-glow'+sfx);
+    if(pel)pel.textContent=pct+'%';if(cel)cel.textContent=done+' of '+total+' watched';
+    if(bar)bar.style.width=pct+'%';if(glow)glow.style.width=pct+'%';
+  });
+  document.getElementById('congrats').className='congrats'+(pct===100?' show':'');
+  var trEl=document.getElementById('time-remaining');if(trEl){trEl.textContent=Math.round(hrsLeft/60)+' hrs';}
+  document.querySelectorAll('.week-card').forEach(function(card){
+    var cbs=card.querySelectorAll('.movie-cb');var dcbs=card.querySelectorAll('.movie-cb:checked');
+    var lbl=card.querySelector('.week-prog');
+    if(lbl){lbl.textContent=dcbs.length+'/'+cbs.length;lbl.className='week-prog'+(dcbs.length===cbs.length&&cbs.length>0?' done':'');}
+    var wasComplete=prevCompleteStates[card.dataset.wid]||false;
+    var isComplete=dcbs.length===cbs.length&&cbs.length>0;
+    if(isComplete&&!wasComplete){launchConfetti();}
+    prevCompleteStates[card.dataset.wid]=isComplete;
+    card.classList.toggle('complete',isComplete);
+  });
+  updateUpNext();updateStats();
+}
+
+function updateUpNext(){
+  var container=document.getElementById('up-next-container');
+  var next=null;
+  for(var i=0;i<allItems.length;i++){if(!loadState(allItems[i].n)){next=allItems[i];break;}}
+  container.innerHTML='';
+  if(!next){container.innerHTML='<div class="all-done-msg">🎉 All Watched! Ready for Doomsday!</div>';return;}
+  var card=document.createElement('div');card.className='up-next-card';
+  var lbl=document.createElement('div');lbl.className='up-next-label';lbl.textContent='Up next to watch';card.appendChild(lbl);
+  var main=document.createElement('div');main.className='up-next-main';
+  var iconEl=document.createElement('div');iconEl.className='up-next-icon';iconEl.textContent=icons[next.n]||'🎬';main.appendChild(iconEl);
+  var info=document.createElement('div');info.className='up-next-info';
+  var numEl=document.createElement('div');numEl.className='up-next-num';numEl.textContent='#'+next.n+' • '+next.weekLabel;
+  var titleEl=document.createElement('div');titleEl.className='up-next-title';titleEl.textContent=next.t;
+  var rt=runtimes[next.n]||90;
+  var rtEl=document.createElement('div');rtEl.className='up-next-runtime';rtEl.textContent=(rt>=60?Math.floor(rt/60)+'h '+(rt%60?rt%60+'m':''):rt+'m')+' runtime';
+  info.appendChild(numEl);info.appendChild(titleEl);info.appendChild(rtEl);main.appendChild(info);card.appendChild(main);
+  var actions=document.createElement('div');actions.className='up-next-actions';
+  var btn=document.createElement('button');btn.className='mark-watched-btn';btn.textContent='✓ Mark as Watched';
+  btn.addEventListener('click',function(){
+    saveState(next.n,true);saveWatchedDate(next.n);
+    var cb=document.querySelector('.movie-cb[data-n="'+next.n+'"]');
+    if(cb&&!cb.checked){cb.checked=true;cb.closest('.movie-item').className='movie-item checked';}
+    updateProgress();
+  });
+  actions.appendChild(btn);
+  var ratingWrap=document.createElement('div');ratingWrap.style.cssText='display:flex;align-items:center;gap:6px;';
+  var rLbl=document.createElement('span');rLbl.style.cssText='font-family:\'Barlow Condensed\',sans-serif;font-size:.72rem;color:var(--muted);letter-spacing:.06em;';rLbl.textContent='Rate:';
+  ratingWrap.appendChild(rLbl);ratingWrap.appendChild(makeStars(next.n,'md'));actions.appendChild(ratingWrap);
+  card.appendChild(actions);container.appendChild(card);
+}
+
+function updateStats(){
+  var done=0,hrsD=0,hrsL=0,weeksD=0,ratingsSum=0,ratingsCount=0,ratedItems=[];
+  allItems.forEach(function(item){
+    if(loadState(item.n)){done++;hrsD+=runtimes[item.n]||90;}else{hrsL+=runtimes[item.n]||90;}
+    var r=loadRating(item.n);if(r>0){ratingsSum+=r;ratingsCount++;ratedItems.push({n:item.n,t:item.t,r:r});}
+  });
+  document.querySelectorAll('.week-card').forEach(function(card){
+    var cbs=card.querySelectorAll('.movie-cb');var dcbs=card.querySelectorAll('.movie-cb:checked');
+    if(dcbs.length===cbs.length&&cbs.length>0)weeksD++;
+  });
+  var swEl=document.getElementById('s-watched');if(swEl)swEl.textContent=done;
+  var shEl=document.getElementById('s-hrs-done');if(shEl)shEl.textContent=Math.round(hrsD/60)+'h';
+  var slEl=document.getElementById('s-hrs-left');if(slEl)slEl.textContent=Math.round(hrsL/60)+' hrs remaining';
+  var saEl=document.getElementById('s-avg-rating');if(saEl)saEl.textContent=ratingsCount>0?(ratingsSum/ratingsCount).toFixed(1)+' ★':'—';
+  var scEl=document.getElementById('s-rated-count');if(scEl)scEl.textContent=ratingsCount+' titles rated';
+  var swkEl=document.getElementById('s-weeks-done');if(swkEl)swkEl.textContent=weeksD;
+  var now=new Date();var daysLeft=Math.max(1,Math.ceil((DOOMSDAY-now)/86400000));
+  var remaining=allItems.length-done;var perDay=(remaining/daysLeft).toFixed(2);
+  var dates=loadWatchedDates();var cutoff=Date.now()-7*86400000;
+  var recentCount=Object.values(dates).filter(function(d){return d>cutoff;}).length;
+  var yourPace=(recentCount/7).toFixed(2);
+  var pdEl=document.getElementById('p-days');if(pdEl)pdEl.textContent=daysLeft+' days';
+  var prEl=document.getElementById('p-remaining');if(prEl)prEl.textContent=remaining+' titles';
+  var ppEl=document.getElementById('p-per-day');if(ppEl)ppEl.textContent=perDay+' / day';
+  var pyEl=document.getElementById('p-your-pace');if(pyEl)pyEl.textContent=yourPace+' / day';
+  var onTrack=parseFloat(yourPace)>=parseFloat(perDay);
+  var otEl=document.getElementById('p-on-track');
+  if(otEl){
+    if(remaining===0){otEl.textContent='✓ All done!';otEl.className='pace-val good';}
+    else if(parseFloat(yourPace)===0){otEl.textContent='No data yet';otEl.className='pace-val warn';}
+    else{otEl.textContent=onTrack?'✓ On track':'✗ Behind pace';otEl.className='pace-val '+(onTrack?'good':'bad');}
+  }
+  var trEl=document.getElementById('top-rated-list');
+  if(trEl){
+    trEl.innerHTML='';
+    if(ratedItems.length===0){trEl.innerHTML='<div style="font-family:\'Barlow Condensed\',sans-serif;font-size:.85rem;color:var(--muted);padding:8px 0;">Rate titles in the checklist to see them here.</div>';return;}
+    ratedItems.sort(function(a,b){return b.r-a.r;});
+    ratedItems.slice(0,8).forEach(function(item){
+      var row=document.createElement('div');row.className='rated-row';
+      var ic=document.createElement('span');ic.className='rated-icon';ic.textContent=icons[item.n]||'🎬';
+      var nm=document.createElement('span');nm.className='rated-name';nm.textContent=item.t;
+      var st=document.createElement('div');st.className='rated-stars';
+      for(var i=1;i<=5;i++){var s=document.createElement('span');s.className='star'+(i<=item.r?' filled':'');s.textContent='★';st.appendChild(s);}
+      row.appendChild(ic);row.appendChild(nm);row.appendChild(st);trEl.appendChild(row);
+    });
+  }
+}
+
+var cl=document.getElementById('checklist');
+weeks_data.forEach(function(section){
+  var sg=document.createElement('div');sg.className='section-group';
+  var sh=document.createElement('div');sh.className='section-header';sh.textContent=section.section;sh.style.color=section.color;sg.appendChild(sh);
+  section.weeks.forEach(function(week){
+    var card=document.createElement('div');card.className='week-card';card.dataset.wid=week.id;
+    var btn=document.createElement('button');btn.className='week-toggle';
+    var numSpan=document.createElement('span');numSpan.className='week-num';numSpan.textContent=week.label;
+    var titleSpan=document.createElement('span');titleSpan.className='week-title';titleSpan.textContent=week.items.length+' title'+(week.items.length>1?'s':'');
+    var progSpan=document.createElement('span');progSpan.className='week-prog';progSpan.textContent='0/'+week.items.length;
+    var compBadge=document.createElement('span');compBadge.className='complete-badge';compBadge.textContent='✓ Done';
+    var chevron=document.createElementNS('http://www.w3.org/2000/svg','svg');chevron.setAttribute('class','chevron');chevron.setAttribute('viewBox','0 0 24 24');
+    var poly=document.createElementNS('http://www.w3.org/2000/svg','polyline');poly.setAttribute('points','6 9 12 15 18 9');chevron.appendChild(poly);
+    btn.appendChild(numSpan);btn.appendChild(titleSpan);btn.appendChild(progSpan);btn.appendChild(compBadge);btn.appendChild(chevron);
+    btn.addEventListener('click',function(){card.classList.toggle('open');});
+    var content=document.createElement('div');content.className='week-content';
+    week.items.forEach(function(item){
+      var row=document.createElement('label');row.className='movie-item'+(loadState(item.n)?' checked':'');
+      var cb=document.createElement('input');cb.type='checkbox';cb.className='movie-cb';cb.dataset.n=item.n;cb.checked=loadState(item.n);
+      cb.addEventListener('change',function(){
+        saveState(item.n,cb.checked);
+        if(cb.checked)saveWatchedDate(item.n);else removeWatchedDate(item.n);
+        row.className='movie-item'+(cb.checked?' checked':'');updateProgress();
+      });
+      var iconEl=document.createElement('span');iconEl.className='movie-icon';iconEl.textContent=icons[item.n]||'🎬';
+      var numEl=document.createElement('span');numEl.className='movie-num';numEl.textContent=item.n;
+      var nameEl=document.createElement('span');nameEl.className='movie-name';nameEl.textContent=item.t;
+      var starsWrap=makeStars(item.n,'sm');starsWrap.className='movie-stars';
+      row.appendChild(cb);row.appendChild(iconEl);row.appendChild(numEl);row.appendChild(nameEl);row.appendChild(starsWrap);
+      if(item.star){var badge=document.createElement('span');badge.className='badge';badge.textContent='New';row.appendChild(badge);}
       content.appendChild(row);
     });
-
-    card.appendChild(btn);
-    card.appendChild(content);
-    sg.appendChild(card);
+    card.appendChild(btn);card.appendChild(content);sg.appendChild(card);
   });
   cl.appendChild(sg);
 });
 
+document.querySelectorAll('.week-card').forEach(function(card){
+  var cbs=card.querySelectorAll('.movie-cb');var dcbs=card.querySelectorAll('.movie-cb:checked');
+  prevCompleteStates[card.dataset.wid]=dcbs.length===cbs.length&&cbs.length>0;
+});
+
 updateProgress();
 
-document.getElementById('btn-check-all').addEventListener('click', function() {
-  document.querySelectorAll('.movie-cb').forEach(function(cb) {
-    if (!cb.checked) { cb.checked = true; cb.dispatchEvent(new Event('change')); }
+function switchTab(name){
+  document.querySelectorAll('.tab-btn').forEach(function(b,i){
+    var names=['upnext','checklist','stats'];b.classList.toggle('active',names[i]===name);
   });
+  document.querySelectorAll('.tab-pane').forEach(function(p){p.classList.remove('active');});
+  document.getElementById('tab-'+name).classList.add('active');
+  if(name==='stats')updateStats();
+}
+
+document.getElementById('btn-check-all').addEventListener('click',function(){
+  document.querySelectorAll('.movie-cb').forEach(function(cb){if(!cb.checked){cb.checked=true;cb.dispatchEvent(new Event('change'));}});
 });
-document.getElementById('btn-uncheck-all').addEventListener('click', function() {
-  document.querySelectorAll('.movie-cb').forEach(function(cb) {
-    if (cb.checked) { cb.checked = false; cb.dispatchEvent(new Event('change')); }
-  });
+document.getElementById('btn-uncheck-all').addEventListener('click',function(){
+  document.querySelectorAll('.movie-cb').forEach(function(cb){if(cb.checked){cb.checked=false;cb.dispatchEvent(new Event('change'));}});
 });
-document.getElementById('btn-expand-all').addEventListener('click', function() {
-  document.querySelectorAll('.week-card').forEach(function(c) { c.classList.add('open'); });
+document.getElementById('btn-expand-all').addEventListener('click',function(){
+  document.querySelectorAll('.week-card').forEach(function(c){c.classList.add('open');});
 });
-document.getElementById('btn-collapse-all').addEventListener('click', function() {
-  document.querySelectorAll('.week-card').forEach(function(c) { c.classList.remove('open'); });
+document.getElementById('btn-collapse-all').addEventListener('click',function(){
+  document.querySelectorAll('.week-card').forEach(function(c){c.classList.remove('open');});
 });
 </script>
 </body>
